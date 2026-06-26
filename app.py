@@ -15,5 +15,25 @@ with app.app_context():
     trekker_db.create_all()
     print("Database created successfully!")
 
-if __name__ == '__main__':
-    app.run(debug=True)
+from flask import request, render_template, redirect, url_for # Add these imports
+from werkzeug.security import generate_password_hash, check_password_hash
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        email = request.form.get("email")
+        name = request.form.get("full_name")
+        password = request.form.get("password")
+
+        user = User.query.filter_by(email = email).first()
+        if user:
+            print("User already exists! try logging in!")
+        else: 
+            new_user = User(email = email , password = generate_password_hash(password) , full_name = name , user_status = "Active" , role = "Trekker")
+    
+            trekker_db.session.add(new_user)
+            trekker_db.session.commit()
+            return redirect(url_for('login'))
+
+    return render_template("register.html")
+
