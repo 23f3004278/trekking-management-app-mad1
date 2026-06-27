@@ -4,6 +4,7 @@ from models import trekker_db, User, Trek, Booking # Import your db and models
 app = Flask(__name__)
 
 # 1. Configure the database (Example for SQLite)
+app.config["SECRET_KEY"] = "qazwsxertyhn-=_+mnbvcxz"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///trekker.sqlite3'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -15,7 +16,7 @@ with app.app_context():
     trekker_db.create_all()
     print("Database created successfully!")
 
-from flask import request, render_template, redirect, url_for # Add these imports
+from flask import request, render_template, redirect, url_for, session # Add these imports
 from werkzeug.security import generate_password_hash, check_password_hash
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -36,4 +37,21 @@ def register():
             return redirect(url_for('login'))
 
     return render_template("register.html")
+
+@app.route('/login', methods = ['GET' , 'POST'])
+def login():
+    if request.method == 'POST':
+        email = request.form.get('email')
+        password = request.form.get('password')
+
+        user = User.query.filter_by(email = email).first()
+
+        if user and check_password_hash(user.password , password):
+            session["user_id"] = user.user_id
+            return redirect(url_for('dashboard'))
+        else:
+            print("Credentials dont match! Please try again!")
+            return redirect(url_for('login'))
+    
+    return render_template("login.html")
 
