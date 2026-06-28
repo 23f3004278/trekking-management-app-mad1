@@ -42,6 +42,9 @@ with app.app_context():
         trekker_db.session.commit()
     print("Database created successfully!")
 
+@app.route("/")
+def home():
+    return redirect(url_for("register"))
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
