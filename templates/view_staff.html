@@ -1,0 +1,42 @@
+<h1>All Staff</h1>
+
+<h2>Search Staff</h2>
+
+<form action="/view_staff" method="GET">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Enter Staff Name or Staff ID">
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<br>
+<table border="1">
+    <tr>
+        <th>Actions</th>
+        <th>Staff Id</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Status</th>
+    </tr>
+
+    
+    {% for member in staff %}
+    <tr>
+        <td><a href="/edit_staff/{{ member.user_id }}">Edit Staff</a>
+        <a href="/delete_staff/{{ member.user_id  }}">Delete staff</a></td>
+        <td>{{member.user_id}}</td>
+        <td>{{member.full_name}}</td>
+        <td>{{member.email}}</td>
+        <td>{{member.user_status}}</td>
+    </tr>
+    {% endfor %}
+</table>
+<br><br>
+<a href="/admin_dashboard">Back to Dashboard</a>
+

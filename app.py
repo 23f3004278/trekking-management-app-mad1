@@ -1,6 +1,7 @@
 from flask import Flask
-from models import trekker_db, User, Trek, Booking # Import your db and models
-from flask import request, render_template, redirect, url_for, session # Add these imports
+from models import trekker_db, User, Trek, Booking 
+from flask import request, render_template, redirect, url_for, session 
+from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 app = Flask(__name__)
 
@@ -8,10 +9,8 @@ app.config["SECRET_KEY"] = "qazwsxertyhn-=_+mnbvcxz"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///trekker.sqlite3'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-# 2. Initialize the database with the app
 trekker_db.init_app(app)
 
-# 3. Create the tables
 with app.app_context():
     trekker_db.create_all()
     admin = User.query.filter_by(email ="admin@trekker.com").first()
@@ -33,7 +32,7 @@ with app.app_context():
         staff = User(
             email="staff@trekker.com",
             password=generate_password_hash("staff123"),
-            full_name="Sample Staff",
+            full_name="Default Trek Staff",
             role="trek staff",
             user_status="active"
         )
@@ -44,7 +43,7 @@ with app.app_context():
 
 @app.route("/")
 def home():
-    return redirect(url_for("register"))
+    return redirect(url_for("login"))
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -99,17 +98,24 @@ def dashboard():
 
 @app.route('/admin_dashboard', methods = ['GET'])
 def admin_dashboard():
-        if "user_id" not in session:
+    if "user_id" not in session:
             return redirect(url_for('login'))
-        else:
+    else:
             user_id = session["user_id"]
             user = User.query.get(user_id)
             role = user.role
             if role == "admin":
-                return render_template("admin_dashboard.html", user=user)
+                total_treks = Trek.query.count()
+                total_staff = User.query.filter_by(role = "trek staff").count()
+                total_trekkers = User.query.filter_by(role = "trekker").count()
+                total_bookings= Booking.query.count()
+                return render_template("admin_dashboard.html", user=user , 
+                                       total_treks = total_treks , 
+                                       total_staff = total_staff , 
+                                       total_trekkers = total_trekkers , 
+                                       total_bookings = total_bookings)
             else:
                 return redirect(url_for('login'))
-
 @app.route('/staff_dashboard', methods = ['GET'])
 def staff_dashboard():
         if "user_id" not in session:
@@ -141,6 +147,371 @@ def logout():
     session.pop("user_id", None)
     return redirect(url_for('login'))
 
+@app.route("/create_trek", methods=["GET", "POST"])
+def create_trek():
+    if "user_id" not in session:
+            return redirect(url_for('login'))
+    else:
+            user_id = session["user_id"]
+            user = User.query.get(user_id)
+            role = user.role
+            if role != "admin":
+                return redirect(url_for('login'))
+            else:
+                if request.method == "POST":
+                     name = request.form.get("name")
+                     duration = request.form.get("duration")
+                     cost = request.form.get("cost")
+                     available_slot = request.form.get("available_slot")
+                     staff_id = request.form.get("staff_id")
+                     difficulty_level = request.form.get("difficulty_level")
+                     location = request.form.get("location")
+                     trek_status = request.form.get("trek_status")
+                     start_date = datetime.strptime(
+                          request.form.get("start_date") , "%Y-%m-%d").date()
+                     end_date = datetime.strptime(
+                          request.form.get("end_date") , "%Y-%m-%d").date()
+                     if start_date > end_date:
+                        return "Start date cannot be after end date."
+                     new_trek = Trek(name = name , duration = duration , cost = cost , available_slot = available_slot , staff_id = staff_id , difficulty_level = difficulty_level , location = location , trek_status = trek_status , start_date = start_date , end_date = end_date )
+    
+                     trekker_db.session.add(new_trek)
+                     trekker_db.session.commit()
+                     return redirect(url_for("view_treks"))
+                
+    staff = User.query.filter_by(role="trek staff" , user_status = "active").all()
+    return render_template("create_trek.html",staff=staff)
+
+
+@app.route("/view_treks", methods=["GET"])
+def view_treks():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    user_id = session["user_id"]
+    user = User.query.get(user_id)
+
+    if user.role != "admin":
+        return redirect(url_for("login"))
+    else:
+        keyword = request.args.get("search")
+        if not keyword or keyword.strip() == "":
+            treks = Trek.query.all()
+        elif keyword.isdigit():
+                treks = Trek.query.filter_by(trek_id = int(keyword)).all()
+        else:
+            treks = Trek.query.filter_by(name = keyword).all()
+        return render_template("view_treks.html", treks=treks)
+
+
+@app.route("/edit_trek/<int:trek_id>", methods=["GET", "POST"])
+def edit_trek(trek_id):
+    if "user_id" not in session:
+            return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+             trek = Trek.query.get(trek_id)
+             if request.method == "GET":
+                staff = User.query.filter_by(role="trek staff",
+                                             user_status="active").all()
+                return render_template ('edit_trek.html' , trek = trek , staff = staff)
+             elif request.method == "POST":
+                name = request.form.get("name")
+                duration = request.form.get("duration")
+                cost = request.form.get("cost")
+                available_slot = request.form.get("available_slot")
+                staff_id = request.form.get("staff_id")
+                difficulty_level = request.form.get("difficulty_level")
+                location = request.form.get("location")
+                trek_status = request.form.get("trek_status")
+                start_date = datetime.strptime(request.form.get("start_date")
+                                                , "%Y-%m-%d").date()
+                end_date = datetime.strptime(request.form.get("end_date") 
+                                             , "%Y-%m-%d").date()
+                if start_date > end_date:
+                    return "Start date cannot be after end date."    
+                trek.name = name
+                trek.duration = duration
+                trek.cost = cost
+                trek.available_slot = available_slot
+                trek.staff_id = staff_id
+                trek.difficulty_level = difficulty_level
+                trek.location = location
+                trek.trek_status = trek_status
+                trek.start_date = start_date
+                trek.end_date = end_date
+
+                trekker_db.session.commit()
+                return redirect(url_for("view_treks"))
+
+
+@app.route("/delete_trek/<int:trek_id>", methods=["GET"])
+def delete_trek(trek_id):
+    if "user_id" not in session:
+        return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+            trek = Trek.query.get(trek_id)
+            if trek is None:
+                return redirect(url_for('view_treks'))
+             
+            trekker_db.session.delete(trek)
+            trekker_db.session.commit()
+            return redirect(url_for('view_treks'))
+
+@app.route("/add_staff", methods=["GET", "POST"])
+def add_staff():
+    if "user_id" not in session:
+        return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+            if request.method == "POST":
+                full_name = request.form.get("full_name")
+                email = request.form.get("email")
+                password = request.form.get("password")
+                
+                user = User.query.filter_by(email = email).first()
+                if user:
+                    return ("This user already exist try logging in!")
+                else:
+                    new_user = User(full_name = full_name , email = email , 
+                                    password = generate_password_hash(password) , 
+                                    role = "trek staff" , user_status = "active")
+                    trekker_db.session.add(new_user)
+                    trekker_db.session.commit()
+                    return redirect(url_for('view_staff'))
+        
+    return render_template("add_staff.html")
+
+@app.route("/view_staff", methods=["GET"])
+def view_staff():
+    if "user_id" not in session:
+        return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+            keyword = request.args.get("search")
+            if not keyword or keyword.strip() == "":
+                staff = User.query.filter_by( role = "trek staff").all()
+            elif keyword.isdigit():
+                staff = User.query.filter_by(role = "trek staff" , user_id = int(keyword)).all()
+            else:
+                staff = User.query.filter_by(role = "trek staff" , full_name = keyword).all()
+        return render_template('view_staff.html' , staff = staff)
+
+@app.route("/delete_staff/<int:staff_id>", methods=["GET"])
+def delete_staff(staff_id):
+    if "user_id" not in session:
+        return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+            staff = User.query.get(staff_id)
+            if staff is None:
+                return redirect(url_for('view_staff'))
+            else:
+                if staff.email == "staff@trekker.com":
+                    return "Default staff cant be deleted"
+                else:
+                    treks = Trek.query.filter_by(staff_id = staff_id).all()
+                    if not treks:
+                        trekker_db.session.delete(staff)
+                        trekker_db.session.commit()
+                        return redirect(url_for('view_staff'))
+                    else:
+                        default_staff = User.query.filter_by(email = "staff@trekker.com").first()
+                        for trek in treks:
+                            trek.staff = default_staff
+                        trekker_db.session.delete(staff)
+                        trekker_db.session.commit()
+                        return redirect(url_for('view_staff'))
+
+@app.route("/edit_staff/<int:staff_id>", methods=["GET", "POST"])
+def edit_staff(staff_id):
+    if "user_id" not in session:
+            return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+             staff = User.query.get(staff_id)
+             if staff is None:
+                 return redirect(url_for("view_staff"))
+             if request.method == "GET":
+                return render_template ('edit_staff.html' , staff = staff)
+             elif request.method == "POST":
+                full_name = request.form.get("full_name")
+                email = request.form.get("email")
+                user_status = request.form.get("user_status")
+                existing_user = User.query.filter_by(email=email).first()
+                if existing_user and existing_user.user_id != staff.user_id:
+                    return "Email already exists."
+               
+                staff.full_name = full_name
+                staff.email = email
+                staff.user_status = user_status
+                
+                trekker_db.session.commit()
+                return redirect(url_for("view_staff"))
+
+@app.route("/view_users", methods=["GET"])
+def view_users():
+    if "user_id" not in session:
+        return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+            keyword = request.args.get("search")
+            if not keyword or keyword.strip() == "":
+                trekkers = User.query.filter_by( role = "trekker").all()
+            elif keyword.isdigit():
+                trekkers = User.query.filter_by(role = "trekker" , user_id = int(keyword)).all()
+            else:
+                trekkers = User.query.filter_by(role = "trekker" , full_name = keyword).all()
+        return render_template('view_users.html' , trekkers = trekkers)
+
+@app.route("/deactivate_trekker/<int:trekker_id>", methods=["GET"])
+def deactivate_trekker(trekker_id):
+    if "user_id" not in session:
+            return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+             trekker = User.query.get(trekker_id)
+             if trekker is None or trekker.role != "trekker":
+                return redirect(url_for("view_users"))
+             trekker.user_status = "inactive"
+             trekker_db.session.commit()
+             return redirect(url_for("view_users"))
+
+@app.route("/activate_trekker/<int:trekker_id>", methods=["GET"])
+def activate_trekker(trekker_id):
+    if "user_id" not in session:
+            return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+             trekker = User.query.get(trekker_id)
+             if trekker is None or trekker.role != "trekker":
+                return redirect(url_for("view_users"))
+             trekker.user_status = "active"
+             trekker_db.session.commit()
+             return redirect(url_for("view_users"))
+        
+@app.route("/blacklist_trekker/<int:trekker_id>", methods=["GET"])
+def blacklist_trekker(trekker_id):
+    if "user_id" not in session:
+            return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+             trekker = User.query.get(trekker_id)
+             if trekker is None or trekker.role != "trekker":
+                return redirect(url_for("view_users"))
+             trekker.user_status = "blacklisted"
+             trekker_db.session.commit()
+             return redirect(url_for("view_users"))
+
+@app.route("/assign_staff/<int:trek_id>", methods =["GET", "POST"])
+def assign_staff(trek_id):
+    if "user_id" not in session:
+            return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+            trek = Trek.query.get(trek_id)
+            if trek is None:
+                return redirect(url_for("view_treks"))
+            else:
+                if request.method == "GET":
+                    staff = User.query.filter_by(role = "trek staff" ,
+                                                  user_status = "active").all()
+                    return render_template("assign_staff.html" 
+                                           , trek = trek , staff = staff)
+                elif request.method == "POST":
+                    assigned_staff = request.form.get("assigned_staff")
+
+                    trek.staff_id = int(assigned_staff)
+
+                    trekker_db.session.commit()
+                    return redirect(url_for('view_treks'))
+
+@app.route("/view_all_bookings", methods=["GET"])
+def view_all_bookings():
+    if "user_id" not in session:
+            return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+            bookings = Booking.query.all()
+            return render_template('view_all_bookings.html' , bookings = bookings)
+
+@app.route("/trek_booking_history/<int:trek_id>", methods=["GET"])
+def trek_booking_history(trek_id):
+    if "user_id" not in session:
+            return redirect(url_for('login'))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        role = user.role
+        if role != "admin":
+            return redirect(url_for('login'))
+        else:
+            trek = Trek.query.get(trek_id)
+            if trek is None :
+                return redirect(url_for('view_treks'))
+            else:
+                bookings = Booking.query.filter_by(trek_id = trek_id).all()
+                return render_template("trek_booking_history.html" , bookings = bookings , trek = trek)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,51 @@
+<h1>Create Trek</h1>
+
+<form action="/create_trek" method="POST">
+    <label for = "name">Enter Name of the Trek:</label>
+    <input type = "text" id = "name" name = "name" required><br><br>
+
+    <label for = "duration">Enter duration of the Trek:</label>
+    <input type = "number" id = "duration" name = "duration" min = "1" max = "30" step = "1" value = "1" required><br><br>
+
+    <label for = "cost">Enter cost of the Trek:</label>
+    <input type = "number" id = "cost" name = "cost" min = "1" step = "1" required><br><br>
+    
+    <label for = "available_slot">Enter available slots for the Trek:</label>
+    <input type = "number" id = "available_slot" name = "available_slot" min = "1" step = "1" required><br><br>
+
+    <label for="staff_id">Assign Trek Staff:</label>
+    <select id="staff_id" name="staff_id" required>
+        {% for member in staff %}
+                <option value="{{ member.user_id }}">
+                    {{ member.full_name }} (ID: {{ member.user_id }})</option>
+        {% endfor %}
+    </select><br><br>
+    
+    <label for = "difficulty_level">Select the difficulty Level</label>
+    <select id= "difficulty_level" name = "difficulty_level" required>
+        <option value = "easy">Easy</option>
+        <option value= "medium">Medium</option>
+        <option value= "hard">Hard</option>
+    </select><br><br>
+    
+    <label for = "location">Enter location of the Trek:</label>
+    <input type = "text" id = "location" name = "location" required><br><br>
+    
+    <label for = "trek_status">Select the trek status</label>
+    <select id= "trek_status" name = "trek_status" required>
+        <option value = "open">Open</option>
+        <option value="ongoing">Ongoing</option>
+        <option value="completed">Completed</option>
+    </select><br><br>
+    
+    <label for = "start_date">Enter start date of the Trek:</label>
+    <input type = "date" id = "start_date" name = "start_date" required><br><br>
+    
+    <label for = "end_date">Enter end date of the Trek:</label>
+    <input type = "date" id = "end_date" name = "end_date" required><br><br>
+    
+    <button type="submit">
+        Create Trek
+    </button>
+
+</form>

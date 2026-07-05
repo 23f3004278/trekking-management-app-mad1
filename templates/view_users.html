@@ -1,0 +1,47 @@
+<h1>All Trekkers</h1>
+
+<h2>Search Trekker</h2>
+
+<form action="/view_users" method="GET">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Enter Trekker Name or Trekker ID">
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<br>
+
+<table border="1">
+    <tr>
+        <th>Actions</th>
+        <th>Trekker Id</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Status</th>
+    </tr>
+
+    
+    {% for trekker in trekkers}
+    <tr>
+        <!-- TODO:
+Later show only valid actions based on the current user_status.
+-->
+        <td><a href="/deactivate_trekker/{{ trekker.user_id }}">Deactivate Trekker</a>
+        <a href="/activate_trekker/{{ trekker.user_id  }}">Activate Trekker</a>
+        <a href="/blacklist_trekker/{{ trekker.user_id  }}">Blacklist Trekker</a></td>
+        <td>{{trekker.user_id}}</td>
+        <td>{{trekker.full_name}}</td>
+        <td>{{trekker.email}}</td>
+        <td>{{trekker.user_status}}</td>
+    </tr>
+    {% endfor %}
+</table>
+<br><br>
+<a href="/admin_dashboard">Back to Dashboard</a>
+

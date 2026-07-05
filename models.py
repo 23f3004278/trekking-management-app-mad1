@@ -32,5 +32,6 @@ class Booking(trekker_db.Model):
     trek_id = trekker_db.Column(trekker_db.Integer, trekker_db.ForeignKey('trek.trek_id'), nullable = False)
     booking_timestamp = trekker_db.Column(trekker_db.DateTime, nullable = False)
     booking_status = trekker_db.Column(trekker_db.String(80), nullable = False)
+    payment_status = trekker_db.Column(trekker_db.String(50), nullable=False)
     user = trekker_db.relationship('User', backref='user_bookings')
     trek = trekker_db.relationship('Trek', backref='trek_bookings')

@@ -1,0 +1,35 @@
+<h1>Reassign Staff to Trek</h1>
+
+<h2>Trek ID : {{ trek.trek_id }}</h2>
+<h2>Trek Name : {{ trek.name }}</h2>
+
+<form action="/assign_staff/{{ trek.trek_id }}" method="POST">
+
+    <label for="assigned_staff">Select Trek Staff:</label>
+
+    <select id="assigned_staff" name="assigned_staff" required>
+        {% for member in staff %}
+                <option value="{{ member.user_id }}" 
+                {% if member.user_id == trek.staff_id %}
+                selected{% endif %}>
+                {{ member.full_name }} (ID: {{ member.user_id }})</option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <button type="submit">
+        Assign Staff
+    </button>
+
+</form>
+
+<br><br>
+
+<a href="/view_treks">Back to View Treks</a>
+
+<!-- TODO:
+Later:
+Pre-select the currently assigned staff member
+using Jinja if trek.staff_id already has a value.
+-->

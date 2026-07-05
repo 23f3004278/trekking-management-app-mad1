@@ -1,0 +1,59 @@
+<h1>Trek Booking History</h1>
+
+<h2>Trek Name: {{trek.name}}</h2>
+
+<h2>Trek Status: {{trek.trek_status}}</h2>
+
+<h2>Assigned Staff: {{trek.staff.full_name}}</h2>
+
+<table border="1">
+
+    <tr>
+        <th>Booking ID</th>
+        <th>Trekker Name</th>
+        <th>Booking Time</th>
+        <th>Booking Status</th>
+        <th>Payment Status</th>
+    </tr>
+
+    {% for booking in bookings %}
+    <tr>
+        <td>{{booking.booking_id}}</td>
+        <td>{{booking.user.full_name}}</td>
+        <td>{{booking.booking_timestamp}}</td>
+        <td>{{booking.booking_status}}</td>
+        <td>{{booking.payment_status}}</td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+<br><br>
+
+<a href="/view_treks">
+    Back to View Treks
+</a>
+
+<!-- TODO:
+Later:
+Allow searching participants
+by Trekker Name or Booking ID.
+-->
+
+<!-- TODO:
+Later:
+Allow filtering by
+Booking Status.
+-->
+
+<!-- TODO:
+Later:
+Allow filtering by
+Payment Status.
+-->
+
+<!-- TODO:
+Later:
+Allow export of booking
+history as CSV/PDF.
+-->

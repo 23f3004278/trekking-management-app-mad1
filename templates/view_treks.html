@@ -1,0 +1,59 @@
+<h1>All Treks</h1>
+
+<h2>Search Trek</h2>
+
+<form action="/view_treks" method="GET">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Enter Trek Name or Trek ID">
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<br>
+<table border="1">
+    <tr>
+        <th>Actions</th>
+        <th>Trek Id</th>
+        <th>Name</th>
+        <th>Duration</th>
+        <th>Cost</th>
+        <th>Available Slot</th>
+        <th>Staff</th>
+        <th>Difficulty</th>
+        <th>Location</th>
+        <th>Status</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+    </tr>
+
+    {% for trek in treks%}
+    <tr>
+        <td><a href="/edit_trek/{{ trek.trek_id }}">Edit Trek</a>
+        <a href="/delete_trek/{{ trek.trek_id }}">Delete</a>
+        <a href="/assign_staff/{{ trek.trek_id }}">Assign Staff</a>
+        <a href="/trek_booking_history/{{ trek.trek_id }}">View Bookings</a></td>
+        <td>{{trek.trek_id}}</td>
+        <td>{{trek.name}}</td>
+        <td>{{trek.duration}}</td>
+        <td>{{trek.cost}}</td>
+        <td>{{trek.available_slot}}</td>
+        <td>{{trek.staff_id}}</td>
+        <td>{{trek.difficulty_level}}</td>
+        <td>{{trek.location}}</td>
+        <td>{{trek.trek_status}}</td>
+        <td>{{trek.start_date}}</td>
+        <td>{{trek.end_date}}</td>  
+    </tr>
+    {% endfor %}
+
+</table>
+
+<br><br>
+
+<a href="/admin_dashboard">Back to Dashboard</a>
