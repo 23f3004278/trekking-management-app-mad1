@@ -1,4 +1,10 @@
-<h1>WELCOME STAFF</h1>
+<h1>WELCOME {{user.full_name}}</h1>
+
+<h2>Assigned Treks: {{assigned_treks}}</h2>
+
+<h2>Trekkers Registered: {{registered_trekkers}}</h2>
+
+<a href = "/view_my_treks">View my treks</a>
 <form action="/logout">
     <button type="submit">Logout</button>
 </form>

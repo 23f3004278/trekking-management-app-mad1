@@ -1,0 +1,30 @@
+<h1>Registered Trekkers</h1>
+
+<table border="1">
+    <tr>
+        <th>Booking Id</th>
+        <th>Trekker Id</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Booking Date</th>
+        <th>Booking Status</th>
+        <th>Payment Status</th>
+    </tr>
+
+    
+    {% for trekker in trekkers %}
+    <tr>
+        <td>{{trekker.booking_id}}</td>
+        <td>{{trekker.user.user_id}}</td>
+        <td>{{trekker.user.full_name}}</td>
+        <td>{{trekker.email}}</td>
+        <td>{{trekker.booking_timestamp}}</td>
+        <td>{{trekker.booking_status}}</td>
+        <td>{{trekker.payment_status}}</td>
+
+    </tr>
+    {% endfor %}
+</table>
+<br><br>
+<a href="/view_my_treks">View My Treks</a>
+

@@ -1,5 +1,7 @@
 <h1>Edit the trek with Trek Id:- {{trek.trek_id}}</h1>
+{% if user.role == "admin" %}
 <form action="/edit_trek/{{trek.trek_id}}" method="POST">
+
     <label for="name">Name</label>
     <input type="text" id="name" name="name" value="{{ trek.name }}" required><br><br>
     
@@ -16,21 +18,16 @@
     <label for="staff_id">Assign Trek Staff:</label>
     <select id="staff_id" name="staff_id" required>
         {% for member in staff %}
-                <option value="{{ member.user_id }}" 
-                {% if member.user_id == trek.staff_id %}
-                selected{% endif %}>
+                <option value="{{ member.user_id }}"{% if member.user_id == trek.staff_id %}selected{% endif %}>
                 {{ member.full_name }} (ID: {{ member.user_id }})</option>
         {% endfor %}
     </select><br><br>
     
     <label for="difficulty_level">Difficulty</label>
     <select id="difficulty_level" name="difficulty_level"required>
-            <option value = "easy" {% if trek.difficulty_level == "easy"}
-            selected{% endif %}>Easy</option>
-            <option value = "medium" {% if trek.difficulty_level == "medium"}
-            selected{% endif %}>Medium</option>
-            <option value = "hard" {% if trek.difficulty_level == "hard"}
-            selected{% endif %}>Hard</option>
+            <option value = "easy" {% if trek.difficulty_level == "easy" %}selected{% endif %}>Easy</option>
+            <option value = "medium" {% if trek.difficulty_level == "medium" %}selected{% endif %}>Medium</option>
+            <option value = "hard" {% if trek.difficulty_level == "hard" %}selected{% endif %}>Hard</option>
     </select><br><br>
 
     <label for="location">Location</label>
@@ -38,12 +35,11 @@
     
     <label for = "trek_status">Select the trek status</label>
     <select id= "trek_status" name = "trek_status" required>
-        <option value = "open" {% if trek.trek_status == "open"}
-            selected{% endif %}>Open</option>
-        <option value="ongoing" {% if trek.trek_status == "ongoing"}
-            selected{% endif %}>Ongoing</option>
-        <option value="completed" {% if trek.trek_status == "completed"}
-            selected{% endif %}>Completed</option>
+        <option value = "open" {% if trek.trek_status == "open" %}selected{% endif %}>Open</option>
+        <option value = "closed" {% if trek.trek_status == "closed" %}selected{% endif %}>Closed</option>
+        <option value = "started" {% if trek.trek_status == "started" %}selected{% endif %}>Started</option>
+        <option value="ongoing" {% if trek.trek_status == "ongoing" %}selected{% endif %}>Ongoing</option>
+        <option value="completed" {% if trek.trek_status == "completed" %}selected{% endif %}>Completed</option>
     </select><br><br>
     
     <label for = "start_date">Enter start date of the Trek:</label>
@@ -53,3 +49,22 @@
     <input type = "date" id = "end_date" name = "end_date" value="{{ trek.end_date }}" required><br><br>
     <button type="submit">Save Changes</button>
 </form>
+{% else %}
+<form action="/edit_trek/{{trek.trek_id}}" method="POST">
+
+    <label for="available_slot">Available Slot</label>
+    <input type="number" id="available_slot" name="available_slot" 
+    value="{{ trek.available_slot }}" required> <br><br>
+
+    <label for = "trek_status">Select the trek status</label>
+    <select id= "trek_status" name = "trek_status" required>
+        <option value = "open" {% if trek.trek_status == "open" %}selected{% endif %}>Open</option>
+        <option value = "closed" {% if trek.trek_status == "closed" %}selected{% endif %}>Closed</option>
+        <option value = "started" {% if trek.trek_status == "started" %}selected{% endif %}>Started</option>
+        <option value="ongoing" {% if trek.trek_status == "ongoing" %}selected{% endif %}>Ongoing</option>
+        <option value="completed" {% if trek.trek_status == "completed" %}selected{% endif %}>Completed</option>
+    </select><br><br>
+
+    <button type="submit">Save Changes</button>
+</form>
+{% endif %}

@@ -1,0 +1,40 @@
+<h1>My Treks</h1>
+
+<br>
+<table border="1">
+    <tr>
+        <th>Actions</th>
+        <th>Trek Id</th>
+        <th>Name</th>
+        <th>Duration</th>
+        <th>Cost</th>
+        <th>Available Slot</th>
+        <th>Difficulty</th>
+        <th>Location</th>
+        <th>Status</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+    </tr>
+
+    {% for trek in treks %}
+    <tr>
+        <td><a href="/edit_trek/{{ trek.trek_id }}">Edit Trek</a>
+        <a href= "/trekkers_registered/{{trek.trek_id}}">View Registered users</a></td>
+        <td>{{trek.trek_id}}</td>
+        <td>{{trek.name}}</td>
+        <td>{{trek.duration}}</td>
+        <td>{{trek.cost}}</td>
+        <td>{{trek.available_slot}}</td>
+        <td>{{trek.difficulty_level}}</td>
+        <td>{{trek.location}}</td>
+        <td>{{trek.trek_status}}</td>
+        <td>{{trek.start_date}}</td>
+        <td>{{trek.end_date}}</td>  
+    </tr>
+    {% endfor %}
+
+</table>
+
+<br><br>
+
+<a href="/staff_dashboard">Back to Dashboard</a>
