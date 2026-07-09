@@ -1,0 +1,66 @@
+<h1>Available Treks</h1>
+
+<h2>Search and Filter Treks</h2>
+
+<form action="/view_available_treks" method="GET">
+
+    <input
+        type="text"
+        name="name"
+        placeholder="Enter Trek Name">
+    <input type = "text" name = "location" placeholder = "Enter Trek Location">
+    <select name = "difficulty">
+        <option value="">All Difficulties</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+    </select> 
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<table border="1">
+    <tr>
+        <th>Actions</th>
+        <th>Trek Id</th>
+        <th>Name</th>
+        <th>Duration</th>
+        <th>Cost</th>
+        <th>Available Slot</th>
+        <th>Staff</th>
+        <th>Difficulty</th>
+        <th>Location</th>
+        <th>Status</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+    </tr>
+
+    {% for trek in treks%}
+    <tr>
+        <td>
+            <form action="/book_trek/{{ trek.trek_id }}" method="POST">
+                <button type="submit">Book Trek</button>
+            </form>
+        </td>
+        <td>{{trek.trek_id}}</td>
+        <td>{{trek.name}}</td>
+        <td>{{trek.duration}}</td>
+        <td>{{trek.cost}}</td>
+        <td>{{trek.available_slot}}</td>
+        <td>{{trek.staff.full_name}}</td>
+        <td>{{trek.difficulty_level}}</td>
+        <td>{{trek.location}}</td>
+        <td>{{trek.trek_status}}</td>
+        <td>{{trek.start_date}}</td>
+        <td>{{trek.end_date}}</td>  
+    </tr>
+    {% endfor %}
+
+</table>
+
+<br><br>
+
+<a href="/trekker_dashboard">Back to Dashboard</a>

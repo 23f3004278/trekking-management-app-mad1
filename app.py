@@ -1,7 +1,7 @@
 from flask import Flask
 from models import trekker_db, User, Trek, Booking 
 from flask import request, render_template, redirect, url_for, session 
-from datetime import datetime
+from datetime import datetime, date
 from werkzeug.security import generate_password_hash, check_password_hash
 app = Flask(__name__)
 
@@ -580,8 +580,132 @@ def trekkers_registered(trek_id):
             else:
                 return redirect(url_for('view_my_treks'))
 
+@app.route("/edit_profile", methods=["GET", "POST"])
+def edit_profile():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        if user is None:
+            session.clear()
+            return redirect(url_for("login"))
+        if user.role != "trekker":
+            return redirect(url_for("login"))
+        else:
+            if request.method == "GET":
+                return render_template('edit_profile.html' , user = user)
+            elif request.method == "POST":
+                full_name  = request.form.get("full_name")
+                email = request.form.get("email")
+                existing_user = User.query.filter_by(email=email).first()
+                if existing_user and existing_user.user_id != user.user_id:
+                    return "Email already exists."
+                
+                user.email = email
+                user.full_name = full_name
+                trekker_db.session.commit()
+                return redirect(url_for('trekker_dashboard'))
 
+@app.route("/view_available_treks", methods=["GET"])
+def view_available_treks():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        if user is None:
+            session.clear()
+            return redirect(url_for("login"))
+        if user.role != "trekker":
+            return redirect(url_for("login"))
+        else:
+            name = request.args.get("name")
+            location = request.args.get("location")
+            difficulty = request.args.get("difficulty")
+            query = Trek.query.filter(Trek.trek_status == "open" 
+                                      , Trek.start_date >= date.today())
+            if name:
+                query = query.filter(Trek.name == name)
+            if location:
+                query = query.filter(Trek.location == location)
+            if difficulty:
+                query = query.filter(Trek.difficulty_level == difficulty)
+            
+            treks = query.all()
+            
+            return render_template('view_available_treks.html' , treks = treks)
+        
+@app.route("/book_trek/<int:trek_id>", methods=["POST"])
+def book_trek(trek_id):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        if user is None:
+            session.clear()
+            return redirect(url_for("login"))
+        if user.role != "trekker":
+            return redirect(url_for("login"))
+        trek = Trek.query.get(trek_id)
+        if trek is None:
+            return redirect(url_for('view_available_treks'))
+        
+        booking = Booking.query.filter(Booking.trek_id == trek_id , Booking.user_id == user_id).first()
+        
+        if trek.trek_status != "open":
+            return 'This trek is no longer accepting Bookings!'
+        elif trek.start_date <= date.today():
+            return "This trek has already started"
+        elif trek.available_slot <= 0:
+            return "This trek is fully booked!"
+        elif booking:
+            return "Trek is already booked for this user!"
+        else:
+            new_booking = Booking(
+                user_id = user_id,
+                trek_id = trek_id,
+                booking_timestamp = datetime.now(),
+                booking_status = "booked",
+                payment_status = "pending"
+            )
+            trekker_db.session.add(new_booking)
+            trek.available_slot -= 1
+            trekker_db.session.commit()
 
+            return redirect(url_for('trekker_dashboard'))
+
+@app.route("/view_booked_treks", methods=["GET"])
+def view_booked_treks():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        if user is None:
+            session.clear()
+            return redirect(url_for("login"))
+        if user.role != "trekker":
+            return redirect(url_for("login"))
+        bookings = Booking.query.filter_by(user_id = user_id).all()
+        return render_template('view_booked_treks.html' , bookings = bookings)
+
+@app.route("/trekking_history", methods=["GET"])
+def trekking_history():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    else:
+        user_id = session["user_id"]
+        user = User.query.get(user_id)
+        if user is None:
+            session.clear()
+            return redirect(url_for("login"))
+        if user.role != "trekker":
+            return redirect(url_for("login"))
+        bookings = Booking.query.join(Trek).filter(Booking.user_id == user_id,
+                                                   Trek.trek_status == "completed").all()
+        return render_template('trekking_history.html' , bookings = bookings)
 
 if __name__ == "__main__":
     app.run(debug=True)
