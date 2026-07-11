@@ -12,10 +12,11 @@
     <input type = "email" id = "email" name = "email" required><br><br>
     
     <label for =  "password">Create your password</label>
-    <input type = "password" id = "password" name = "password" minlength = "8" required><br><br>
+    <input type = "password" id = "password" name = "password" minlength = "8" maxlength="100" required><br><br>
     
     <label for = "name">Enter Your Name</label>
-    <input type = "text" id = "name" name = "full_name" required><br><br>
+    <input type = "text" id = "name" name = "full_name" pattern="[A-Za-z ]+"
+    title="Name should contain only letters and spaces." minlength="3" maxlength="100" required><br><br>
     
     <button type="submit">Register</button>
 </form>

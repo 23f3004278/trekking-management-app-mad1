@@ -56,6 +56,10 @@ def register():
         user = User.query.filter_by(email = email).first()
         if user:
             return "User already exists! try logging in!"
+        elif not name or len(name.strip()) < 3:
+            return "Name must have atleast 3 characters!"
+        elif not password or len(password.strip()) < 8:
+            return "Password must have atleast 8 characters!"
         elif role != "trekker" and role != "trek staff":
             return "Role not defined!"
         elif role == "trekker": 
@@ -85,6 +89,11 @@ def login():
     if request.method == 'POST':
         email = request.form.get('email')
         password = request.form.get('password')
+
+        if not email or not email.strip():
+            return "Email cant be empty!"
+        elif not password or len(password.strip()) < 8:
+            return "Password cant be empty!"
 
         user = User.query.filter_by(email = email).first()
 
@@ -208,10 +217,10 @@ def create_trek():
             else:
                 if request.method == "POST":
                      name = request.form.get("name")
-                     duration = request.form.get("duration")
-                     cost = request.form.get("cost")
-                     available_slot = request.form.get("available_slot")
-                     staff_id = request.form.get("staff_id")
+                     duration = int(request.form.get("duration"))
+                     cost = int(request.form.get("cost"))
+                     available_slot = int(request.form.get("available_slot"))
+                     staff_id = int(request.form.get("staff_id"))
                      difficulty_level = request.form.get("difficulty_level")
                      location = request.form.get("location")
                      trek_status = request.form.get("trek_status")
@@ -219,7 +228,21 @@ def create_trek():
                           request.form.get("start_date") , "%Y-%m-%d").date()
                      end_date = datetime.strptime(
                           request.form.get("end_date") , "%Y-%m-%d").date()
-                     if start_date > end_date:
+                     if not name or not name.strip():
+                         return "Name cant be empty!"
+                     elif duration < 1:
+                         return "Duration must be greater than zero!"
+                     elif cost < 1:
+                         return "Cost must be greater than zero!"
+                     elif available_slot < 1:
+                         return "Available slots must be greater than 1!"
+                     elif not location or len(location.strip()) < 3:
+                         return "Location must contain at least 3 characters."
+                     elif not staff_id :
+                         return "The trek must have a assigned staff!"
+                     elif difficulty_level != "easy" and difficulty_level != "medium" and difficulty_level != "hard":
+                         return "Difficulty level not valid!"
+                     elif start_date > end_date:
                         return "Start date cannot be after end date."
                      error = validate_trek_status(start_date, end_date, trek_status)
                      if error:
@@ -283,17 +306,31 @@ def edit_trek(trek_id):
 
             elif request.method == "POST" and role == "admin":
                 name = request.form.get("name")
-                duration = request.form.get("duration")
-                cost = request.form.get("cost")
-                available_slot = request.form.get("available_slot")
-                staff_id = request.form.get("staff_id")
+                duration = int(request.form.get("duration"))
+                cost = int(request.form.get("cost"))
+                available_slot = int(request.form.get("available_slot"))
+                staff_id = int(request.form.get("staff_id"))
                 difficulty_level = request.form.get("difficulty_level")
                 location = request.form.get("location")
                 trek_status = request.form.get("trek_status")
-                start_date = datetime.strptime(request.form.get("start_date")
-                                                , "%Y-%m-%d").date()
-                end_date = datetime.strptime(request.form.get("end_date") 
-                                             , "%Y-%m-%d").date()
+                start_date = datetime.strptime(
+                          request.form.get("start_date") , "%Y-%m-%d").date()
+                end_date = datetime.strptime(
+                          request.form.get("end_date") , "%Y-%m-%d").date()
+                if not name or len(name.strip()) < 3:
+                         return "Name cant be empty!"
+                elif duration < 1:
+                        return "Duration must be greater than zero!"
+                elif cost < 1:
+                         return "Cost must be greater than zero!"
+                elif available_slot < 1:
+                         return "Available slots must be greater than 1!"
+                elif not location or len(location.strip()) < 3:
+                         return "Location must contain at least 3 characters."
+                elif not staff_id :
+                         return "The trek must have a assigned staff!"
+                elif difficulty_level != "easy" and difficulty_level != "medium" and difficulty_level != "hard":
+                         return "Difficulty level not valid!"
                 if start_date > end_date:
                     return "Start date cannot be after end date."
                 error = validate_trek_status(start_date, end_date, trek_status)
@@ -314,8 +351,10 @@ def edit_trek(trek_id):
                 return redirect(url_for("view_treks"))
             elif request.method == "POST" and role == "trek staff":
                 if trek.staff_id == user_id:
-                    available_slot = request.form.get("available_slot")
+                    available_slot = int(request.form.get("available_slot"))
                     trek_status = request.form.get("trek_status")
+                    if available_slot < 1:
+                        return "Available slots must be greater than 1!"
                     error = validate_trek_status(trek.start_date, 
                                                  trek.end_date,
                                                  trek_status)
@@ -425,9 +464,15 @@ def edit_staff(staff_id):
                 full_name = request.form.get("full_name")
                 email = request.form.get("email")
                 user_status = request.form.get("user_status")
+                if not email or not email.strip():
+                    return "Email cannot be empty."
                 existing_user = User.query.filter_by(email=email).first()
                 if existing_user and existing_user.user_id != staff.user_id:
-                    return "Email already exists."
+                    return "Email already exists!"
+                if not full_name or len(full_name.strip()) < 3:
+                    return "Name can not be empty!"
+                if user_status != "active" and user_status != "inactive" and user_status != "blacklisted":
+                    return "User status not valid!"
                
                 staff.full_name = full_name
                 staff.email = email
@@ -643,10 +688,13 @@ def edit_profile():
             elif request.method == "POST":
                 full_name  = request.form.get("full_name")
                 email = request.form.get("email")
+                if not email or not email.strip():
+                    return "Email cannot be empty."
                 existing_user = User.query.filter_by(email=email).first()
                 if existing_user and existing_user.user_id != user.user_id:
                     return "Email already exists."
-                
+                if not full_name or len(full_name.strip()) < 3:
+                    return "Name cannot be empty!"
                 user.email = email
                 user.full_name = full_name
                 trekker_db.session.commit()
@@ -707,6 +755,8 @@ def book_trek(trek_id):
             return "This trek is fully booked!"
         elif booking:
             return "Trek is already booked for this user!"
+        elif user.user_status != "active":
+            return "Only active users can book the trek!"
         else:
             new_booking = Booking(
                 user_id = user_id,

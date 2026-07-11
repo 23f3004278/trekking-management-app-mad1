@@ -3,17 +3,20 @@
 <form action="/edit_trek/{{trek.trek_id}}" method="POST">
 
     <label for="name">Name</label>
-    <input type="text" id="name" name="name" value="{{ trek.name }}" required><br><br>
+    <input type="text" id="name" name="name" value="{{ trek.name }}" minlength="3"
+    maxlength="100"
+    pattern="[A-Za-z0-9 -]+"
+    title="Name should contain only letters, numbers and spaces." required><br><br>
     
     <label for="duration">Duration</label>
-    <input type="number" id="duration" name="duration" value="{{ trek.duration }}" required><br><br>
+    <input type="number" id="duration" name="duration" value="{{ trek.duration }}" min = "1" max = "30" step = "1" required><br><br>
     
     <label for="cost">Cost</label>
-    <input type="number" id="cost" name="cost" value="{{ trek.cost }}" required><br><br>
+    <input type="number" id="cost" name="cost" value="{{ trek.cost }}" min = "1" step = "1" required><br><br>
     
     <label for="available_slot">Available Slot</label>
     <input type="number" id="available_slot" name="available_slot" 
-    value="{{ trek.available_slot }}" required> <br><br>
+    value="{{ trek.available_slot }}"  min = "1" step = "1" required> <br><br>
     
     <label for="staff_id">Assign Trek Staff:</label>
     <select id="staff_id" name="staff_id" required>
@@ -31,7 +34,7 @@
     </select><br><br>
 
     <label for="location">Location</label>
-    <input type="text" id="location" name="location" value="{{ trek.location }}" required><br><br>
+    <input type="text" id="location" name="location" value="{{ trek.location }}" minlength="3" maxlength="100" required><br><br>
     
     <label for = "trek_status">Select the trek status</label>
     <select id= "trek_status" name = "trek_status" required>
@@ -53,13 +56,12 @@
 
     <label for="available_slot">Available Slot</label>
     <input type="number" id="available_slot" name="available_slot" 
-    value="{{ trek.available_slot }}" required> <br><br>
+    value="{{ trek.available_slot }}" min = "1" step = "1" required> <br><br>
 
     <label for = "trek_status">Select the trek status</label>
     <select id= "trek_status" name = "trek_status" required>
         <option value = "open" {% if trek.trek_status == "open" %}selected{% endif %}>Open</option>
         <option value = "closed" {% if trek.trek_status == "closed" %}selected{% endif %}>Closed</option>
-        <option value = "started" {% if trek.trek_status == "started" %}selected{% endif %}>Started</option>
         <option value="ongoing" {% if trek.trek_status == "ongoing" %}selected{% endif %}>Ongoing</option>
         <option value="completed" {% if trek.trek_status == "completed" %}selected{% endif %}>Completed</option>
     </select><br><br>
