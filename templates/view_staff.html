@@ -1,13 +1,21 @@
 <h1>All Staff</h1>
 
-<h2>Search Staff</h2>
+<h2>Search and Filter Staff</h2>
 
 <form action="/view_staff" method="GET">
 
     <input
         type="text"
-        name="search"
-        placeholder="Enter Staff Name or Staff ID">
+        name="name"
+        placeholder="Enter Staff Name">
+
+    <select name = "user_status">
+        <option value="">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+        <option value="blacklisted">Blacklisted</option>
+    </select> 
 
     <button type="submit">
         Search
@@ -28,7 +36,8 @@
     
     {% for member in staff %}
     <tr>
-        <td><a href="/edit_staff/{{ member.user_id }}">Edit Staff</a>
+        <td>{% if member.user_status == "pending" %}<a href="/approve_staff/{{ member.user_id }}">Approve Staff</a>{% endif %}
+        <a href="/edit_staff/{{ member.user_id }}">Edit Staff</a>
         <a href="/delete_staff/{{ member.user_id  }}">Delete staff</a></td>
         <td>{{member.user_id}}</td>
         <td>{{member.full_name}}</td>

@@ -1,11 +1,57 @@
 <h1>All Booking Records</h1>
 
+<h2>Search and Filter bookings</h2>
+
+<form action="/view_all_bookings" method="GET">
+
+    <input
+        type="text"
+        name="trek_name"
+        placeholder="Enter Trek Name">
+    
+    <input 
+        type = "text" 
+        name = "trekker_name" 
+        placeholder = "Enter Trekkker's name">
+    
+    <select name = "booking_Status">
+        <option value="">All statuses</option>
+        <option value="booked">Booked</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="completed">Completed</option>
+    </select> 
+    
+    <select name = "payment_Status">
+        <option value="">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="paid">Paid</option>
+        <option value="refunded">Refunded</option>
+    </select> 
+    
+    <select name = "trek_status">
+        <option value="">All statuses</option>
+        <option value="open">Open</option>
+        <option value="closed">Closed</option>
+        <option value="ongoing">Ongoing</option>
+        <option value="started">Started</option>
+        <option value="completed">Completed</option>
+    </select> 
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+
 <table border="1">
     <tr>
         <th>Booking ID</th>
+        <th>Trek ID</th>
         <th>Trek</th>
-        <th>Trekker</th>
+        <th>Trekker Name</th>
         <th>Assigned Staff</th>
+        <th>Trek Status</th>
         <th>Booking Date</th>
         <th>Booking Status</th>
         <th>Payment Status</th>
@@ -15,9 +61,11 @@
     
     <tr>
         <td>{{booking.booking_id}}</td>
+        <td>{{booking.trek_id}}</td>
         <td>{{booking.trek.name}}</td>
         <td>{{booking.user.full_name}}</td>
         <td>{{booking.trek.staff.full_name}}</td>
+        <td>{{booking.trek.trek_status}}</td>
         <td>{{booking.booking_timestamp}}</td>
         <td>{{booking.booking_status}}</td>
         <td>{{booking.payment_status}}</td>

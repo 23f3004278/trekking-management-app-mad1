@@ -9,12 +9,10 @@
     
     <label for="user_status">User status</label>
     <select id="user_status" name="user_status"required>
-        <option value = "active" {% if staff.user_status == "active"%}
-        selected{% endif %}>Active</option>
-        <option value = "inactive" {% if staff.user_status == "inactive"%}
-        selected{% endif %}>Inactive</option>
-        <option value = "blacklisted" {% if staff.user_status == "blacklisted"%}
-        selected{% endif %}>Blacklisted</option>
+        <option value = "pending" {% if staff.user_status == "pending" %}selected{% endif %}>Pending</option>
+        <option value = "active" {% if staff.user_status == "active" %}selected{% endif %}>Active</option>
+        <option value = "inactive" {% if staff.user_status == "inactive" %}selected{% endif %}>Inactive</option>
+        <option value = "blacklisted" {% if staff.user_status == "blacklisted" %}selected{% endif %}>Blacklisted</option>
     </select><br><br>
     <button type="submit">Save Changes</button>
 </form>

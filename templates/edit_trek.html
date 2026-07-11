@@ -37,7 +37,6 @@
     <select id= "trek_status" name = "trek_status" required>
         <option value = "open" {% if trek.trek_status == "open" %}selected{% endif %}>Open</option>
         <option value = "closed" {% if trek.trek_status == "closed" %}selected{% endif %}>Closed</option>
-        <option value = "started" {% if trek.trek_status == "started" %}selected{% endif %}>Started</option>
         <option value="ongoing" {% if trek.trek_status == "ongoing" %}selected{% endif %}>Ongoing</option>
         <option value="completed" {% if trek.trek_status == "completed" %}selected{% endif %}>Completed</option>
     </select><br><br>
