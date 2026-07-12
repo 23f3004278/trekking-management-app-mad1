@@ -1,89 +1,138 @@
-<h1>All Booking Records</h1>
+{% extends "base.html" %}
 
-<h2>Search and Filter bookings</h2>
+{% block title %}All Booking Records{% endblock %}
 
-<form action="/view_all_bookings" method="GET">
+{% block content %}
 
-    <input
-        type="text"
-        name="trek_name"
-        placeholder="Enter Trek Name">
-    
-    <input 
-        type = "text" 
-        name = "trekker_name" 
-        placeholder = "Enter Trekkker's name">
-    
-    <select name = "booking_Status">
-        <option value="">All statuses</option>
-        <option value="booked">Booked</option>
-        <option value="cancelled">Cancelled</option>
-        <option value="completed">Completed</option>
-    </select> 
-    
-    <select name = "payment_Status">
-        <option value="">All statuses</option>
-        <option value="pending">Pending</option>
-        <option value="paid">Paid</option>
-        <option value="refunded">Refunded</option>
-    </select> 
-    
-    <select name = "trek_status">
-        <option value="">All statuses</option>
-        <option value="open">Open</option>
-        <option value="closed">Closed</option>
-        <option value="ongoing">Ongoing</option>
-        <option value="started">Started</option>
-        <option value="completed">Completed</option>
-    </select> 
+<div class="card shadow-sm">
 
-    <button type="submit">
-        Search
-    </button>
+<div class="card-body">
+
+<h2 class="mb-4">
+All Booking Records
+</h2>
+
+<form action="/view_all_bookings" method="GET" class="row g-3 mb-4">
+
+<div class="col-md-3">
+<input
+type="text"
+name="trek_name"
+class="form-control"
+placeholder="Trek Name">
+</div>
+
+<div class="col-md-3">
+<input
+type="text"
+name="trekker_name"
+class="form-control"
+placeholder="Trekker Name">
+</div>
+
+<div class="col-md-2">
+<select name="booking_Status" class="form-select">
+
+<option value="">Booking Status</option>
+<option value="booked">Booked</option>
+<option value="cancelled">Cancelled</option>
+<option value="completed">Completed</option>
+
+</select>
+</div>
+
+<div class="col-md-2">
+
+<select name="payment_Status" class="form-select">
+
+<option value="">Payment</option>
+<option value="pending">Pending</option>
+<option value="paid">Paid</option>
+<option value="refunded">Refunded</option>
+
+</select>
+
+</div>
+
+<div class="col-md-2">
+
+<select name="trek_status" class="form-select">
+
+<option value="">Trek Status</option>
+<option value="open">Open</option>
+<option value="closed">Closed</option>
+<option value="ongoing">Ongoing</option>
+<option value="started">Started</option>
+<option value="completed">Completed</option>
+
+</select>
+
+</div>
+
+<div class="col-12">
+
+<button class="btn btn-success">
+Search
+</button>
+
+</div>
 
 </form>
 
+<div class="table-responsive">
 
-<table border="1">
-    <tr>
-        <th>Booking ID</th>
-        <th>Trek ID</th>
-        <th>Trek</th>
-        <th>Trekker Name</th>
-        <th>Assigned Staff</th>
-        <th>Trek Status</th>
-        <th>Booking Date</th>
-        <th>Booking Status</th>
-        <th>Payment Status</th>
-    </tr>
+<table class="table table-bordered table-hover">
 
-    {% for booking in bookings %}
-    
-    <tr>
-        <td>{{booking.booking_id}}</td>
-        <td>{{booking.trek_id}}</td>
-        <td>{{booking.trek.name}}</td>
-        <td>{{booking.user.full_name}}</td>
-        <td>{{booking.trek.staff.full_name}}</td>
-        <td>{{booking.trek.trek_status}}</td>
-        <td>{{booking.booking_timestamp}}</td>
-        <td>{{booking.booking_status}}</td>
-        <td>{{booking.payment_status}}</td>
-    </tr>
-    {% endfor %}
+<thead class="table-success">
+
+<tr>
+
+<th>Booking ID</th>
+<th>Trek ID</th>
+<th>Trek</th>
+<th>Trekker</th>
+<th>Assigned Staff</th>
+<th>Trek Status</th>
+<th>Booking Date</th>
+<th>Booking Status</th>
+<th>Payment Status</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for booking in bookings %}
+
+<tr>
+
+<td>{{ booking.booking_id }}</td>
+<td>{{ booking.trek_id }}</td>
+<td>{{ booking.trek.name }}</td>
+<td>{{ booking.user.full_name }}</td>
+<td>{{ booking.trek.staff.full_name }}</td>
+<td>{{ booking.trek.trek_status }}</td>
+<td>{{ booking.booking_timestamp }}</td>
+<td>{{ booking.booking_status }}</td>
+<td>{{ booking.payment_status }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
 
 </table>
 
-<br><br>
+</div>
 
-<a href="/admin_dashboard">Back to Dashboard</a>
+<a href="/admin_dashboard" class="btn btn-secondary">
+Back to Dashboard
+</a>
 
-<!-- TODO:
-Later:
-Allow admin to search bookings.
--->
+</div>
 
-<!-- TODO:
-Later:
-Allow filtering by booking/payment status.
--->
+</div>
+
+{% endblock %}

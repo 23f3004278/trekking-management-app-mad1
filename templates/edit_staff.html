@@ -1,23 +1,65 @@
-<h1>Edit the staff with Staff Id:- {{staff.user_id}}</h1>
-<form action="/edit_staff/{{staff.user_id}}" method="POST">
+{% extends "base.html" %}
 
-    <label for="full_name">Name</label>
-    <input type="text" id="full_name" 
-    name="full_name" 
-    value="{{ staff.full_name }}" 
-    minlength="3" 
-    maxlength="100" 
-    pattern="[A-Za-z ]+"
-    title="Name should contain only letters and spaces." required><br><br>
-    
-    <label for="email">Email</label>
-    <input type="email" id="email" name="email" value="{{ staff.email }}" required><br><br>
-    
-    <label for="user_status">User status</label>
-    <select id="user_status" name="user_status"required>
-        <option value = "active" {% if staff.user_status == "active" %}selected{% endif %}>Active</option>
-        <option value = "inactive" {% if staff.user_status == "inactive" %}selected{% endif %}>Inactive</option>
-        <option value = "blacklisted" {% if staff.user_status == "blacklisted" %}selected{% endif %}>Blacklisted</option>
-    </select><br><br>
-    <button type="submit">Save Changes</button>
+{% block title %}Edit Staff{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm">
+
+<div class="card-body">
+
+<h2>Edit Staff (ID: {{ staff.user_id }})</h2>
+
+<form action="/edit_staff/{{ staff.user_id }}" method="POST">
+
+<div class="mb-3">
+
+<label class="form-label">Name</label>
+
+<input class="form-control"
+type="text"
+name="full_name"
+value="{{ staff.full_name }}"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">Email</label>
+
+<input class="form-control"
+type="email"
+name="email"
+value="{{ staff.email }}"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">Status</label>
+
+<select class="form-select" name="user_status">
+
+<option value="active" {% if staff.user_status=="active" %}selected{% endif %}>Active</option>
+
+<option value="inactive" {% if staff.user_status=="inactive" %}selected{% endif %}>Inactive</option>
+
+<option value="blacklisted" {% if staff.user_status=="blacklisted" %}selected{% endif %}>Blacklisted</option>
+
+</select>
+
+</div>
+
+<button class="btn btn-success">
+Save Changes
+</button>
+
 </form>
+
+</div>
+
+</div>
+
+{% endblock %}

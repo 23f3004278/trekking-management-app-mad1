@@ -1,42 +1,89 @@
-<h1>My Booked Treks</h1>
+{% extends "base.html" %}
 
-<table border="1">
-    <tr>
-        <th>Actions</th>
-        <th>Booking ID</th>
-        <th>Trek ID</th>
-        <th>Trek Name</th>
-        <th>Location</th>
-        <th>Difficulty</th>
-        <th>Start Date</th>
-        <th>End Date</th>
-        <th>Booking Date</th>
-        <th>Booking Status</th>
-        <th>Payment Status</th>
-        <th>Current Trek Status</th>
-    </tr>
-    {% for booking in bookings %}
-    <tr>
-        <td>
-            {% if booking.booking_status == "booked" and booking.trek.start_date > today %}
-                <a href="/cancel_booking/{{ booking.booking_id }}">Cancel Booking</a>
-            {% else %}
-                {{ booking.booking_status }}
-            {% endif %}
-        </td>
-        <td>{{booking.booking_id}}</td>
-        <td>{{booking.trek_id}}</td>
-        <td>{{booking.trek.name}}</td>
-        <td>{{booking.trek.location}}</td>
-        <td>{{booking.trek.difficulty_level}}</td>
-        <td>{{booking.trek.start_date}}</td>
-        <td>{{booking.trek.end_date}}</td>
-        <td>{{booking.booking_timestamp.date()}}</td>
-        <td>{{booking.booking_status}}</td>
-        <td>{{booking.payment_status}}</td>
-        <td>{{booking.trek.trek_status}}</td>
-    </tr>
-    {% endfor %}
+{% block title %}My Booked Treks{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm">
+
+<div class="card-body">
+
+<h2 class="mb-4">My Booked Treks</h2>
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-success">
+
+<tr>
+
+<th>Action</th>
+<th>Booking ID</th>
+<th>Trek</th>
+<th>Location</th>
+<th>Difficulty</th>
+<th>Start</th>
+<th>End</th>
+<th>Booked On</th>
+<th>Status</th>
+<th>Payment</th>
+<th>Trek Status</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for booking in bookings %}
+
+<tr>
+
+<td>
+
+{% if booking.booking_status=="booked" and booking.trek.start_date>today %}
+
+<a class="btn btn-danger btn-sm"
+href="/cancel_booking/{{ booking.booking_id }}"
+onclick="return confirm('Are you sure you want to cancel this booking?')">
+Cancel
+</a>
+
+{% else %}
+
+{{ booking.booking_status }}
+
+{% endif %}
+
+</td>
+
+<td>{{ booking.booking_id }}</td>
+<td>{{ booking.trek.name }}</td>
+<td>{{ booking.trek.location }}</td>
+<td>{{ booking.trek.difficulty_level }}</td>
+<td>{{ booking.trek.start_date }}</td>
+<td>{{ booking.trek.end_date }}</td>
+<td>{{ booking.booking_timestamp.date() }}</td>
+<td>{{ booking.booking_status }}</td>
+<td>{{ booking.payment_status }}</td>
+<td>{{ booking.trek.trek_status }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
 </table>
 
-<a href = "/trekker_dashboard">Back to Dashboard</a>
+</div>
+
+<a href="/trekker_dashboard" class="btn btn-secondary">
+Back
+</a>
+
+</div>
+</div>
+
+{% endblock %}

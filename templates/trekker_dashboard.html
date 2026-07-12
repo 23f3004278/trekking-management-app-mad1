@@ -1,13 +1,39 @@
-<h1>WELCOME TREKKER</h1>
+{% extends "base.html" %}
 
-<a href="/edit_profile">Edit Profile</a><br><br>
+{% block title %}Trekker Dashboard{% endblock %}
 
-<a href = "/view_available_treks">View Available Treks</a><br><br>
+{% block content %}
 
-<a href="/view_booked_treks">My Booked Treks</a><br><br>
+<div class="card shadow-sm">
 
-<a href="/trekking_history">My trekking History</a><br><br>
+    <div class="card-body">
 
-<form action="/logout">
-    <button type="submit">Logout</button>
-</form>
+        <h2 class="mb-4">
+            Welcome {{ user.full_name }}
+        </h2>
+
+        <div class="d-grid gap-3">
+
+            <a href="/edit_profile" class="btn btn-primary">
+                Edit Profile
+            </a>
+
+            <a href="/view_available_treks" class="btn btn-success">
+                View Available Treks
+            </a>
+
+            <a href="/view_booked_treks" class="btn btn-warning">
+                My Booked Treks
+            </a>
+
+            <a href="/trekking_history" class="btn btn-info">
+                Trekking History
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

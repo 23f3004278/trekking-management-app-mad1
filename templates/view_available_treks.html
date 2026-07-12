@@ -1,66 +1,112 @@
-<h1>Available Treks</h1>
+{% extends "base.html" %}
 
-<h2>Search and Filter Treks</h2>
+{% block title %}Available Treks{% endblock %}
 
-<form action="/view_available_treks" method="GET">
+{% block content %}
 
-    <input
-        type="text"
-        name="name"
-        placeholder="Enter Trek Name">
-    <input type = "text" name = "location" placeholder = "Enter Trek Location">
-    <select name = "difficulty">
-        <option value="">All Difficulties</option>
-        <option value="easy">Easy</option>
-        <option value="medium">Medium</option>
-        <option value="hard">Hard</option>
-    </select> 
+<div class="card shadow-sm">
+<div class="card-body">
 
-    <button type="submit">
-        Search
-    </button>
+<h2 class="mb-4">Available Treks</h2>
+
+<form action="/view_available_treks" method="GET" class="row g-3 mb-4">
+
+<div class="col-md-4">
+<input type="text"
+class="form-control"
+name="name"
+placeholder="Trek Name">
+</div>
+
+<div class="col-md-4">
+<input type="text"
+class="form-control"
+name="location"
+placeholder="Location">
+</div>
+
+<div class="col-md-2">
+<select class="form-select" name="difficulty">
+<option value="">Difficulty</option>
+<option value="easy">Easy</option>
+<option value="medium">Medium</option>
+<option value="hard">Hard</option>
+</select>
+</div>
+
+<div class="col-md-2">
+<button class="btn btn-success w-100">Search</button>
+</div>
 
 </form>
 
-<table border="1">
-    <tr>
-        <th>Actions</th>
-        <th>Trek Id</th>
-        <th>Name</th>
-        <th>Duration</th>
-        <th>Cost</th>
-        <th>Available Slot</th>
-        <th>Staff</th>
-        <th>Difficulty</th>
-        <th>Location</th>
-        <th>Status</th>
-        <th>Start Date</th>
-        <th>End Date</th>
-    </tr>
+<div class="table-responsive">
 
-    {% for trek in treks%}
-    <tr>
-        <td>
-            <form action="/book_trek/{{ trek.trek_id }}" method="POST">
-                <button type="submit">Book Trek</button>
-            </form>
-        </td>
-        <td>{{trek.trek_id}}</td>
-        <td>{{trek.name}}</td>
-        <td>{{trek.duration}}</td>
-        <td>{{trek.cost}}</td>
-        <td>{{trek.available_slot}}</td>
-        <td>{{trek.staff.full_name}}</td>
-        <td>{{trek.difficulty_level}}</td>
-        <td>{{trek.location}}</td>
-        <td>{{trek.trek_status}}</td>
-        <td>{{trek.start_date}}</td>
-        <td>{{trek.end_date}}</td>  
-    </tr>
-    {% endfor %}
+<table class="table table-bordered table-hover">
+
+<thead class="table-success">
+
+<tr>
+<th>Action</th>
+<th>ID</th>
+<th>Name</th>
+<th>Duration</th>
+<th>Cost</th>
+<th>Slots</th>
+<th>Staff</th>
+<th>Difficulty</th>
+<th>Location</th>
+<th>Status</th>
+<th>Start</th>
+<th>End</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for trek in treks %}
+
+<tr>
+
+<td>
+
+<form action="/book_trek/{{ trek.trek_id }}" method="POST">
+<button class="btn btn-primary btn-sm"
+type="submit"
+onclick="return confirm('Confirm booking for this trek?')">
+Book
+</button>
+
+</td>
+
+<td>{{ trek.trek_id }}</td>
+<td>{{ trek.name }}</td>
+<td>{{ trek.duration }}</td>
+<td>{{ trek.cost }}</td>
+<td>{{ trek.available_slot }}</td>
+<td>{{ trek.staff.full_name }}</td>
+<td>{{ trek.difficulty_level }}</td>
+<td>{{ trek.location }}</td>
+<td>{{ trek.trek_status }}</td>
+<td>{{ trek.start_date }}</td>
+<td>{{ trek.end_date }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
 
 </table>
 
-<br><br>
+</div>
 
-<a href="/trekker_dashboard">Back to Dashboard</a>
+<a href="/trekker_dashboard" class="btn btn-secondary">
+Back
+</a>
+
+</div>
+</div>
+
+{% endblock %}

@@ -1,35 +1,51 @@
-<h1>Reassign Staff to Trek</h1>
+{% extends "base.html" %}
 
-<h2>Trek ID : {{ trek.trek_id }}</h2>
-<h2>Trek Name : {{ trek.name }}</h2>
+{% block title %}Assign Staff{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm">
+
+<div class="card-body">
+
+<h2 class="mb-3">Reassign Staff</h2>
+
+<p><strong>Trek ID:</strong> {{ trek.trek_id }}</p>
+<p><strong>Trek Name:</strong> {{ trek.name }}</p>
 
 <form action="/assign_staff/{{ trek.trek_id }}" method="POST">
 
-    <label for="assigned_staff">Select Trek Staff:</label>
+<div class="mb-3">
 
-    <select id="assigned_staff" name="assigned_staff" required>
-        {% for member in staff %}
-                <option value="{{ member.user_id }}" 
-                {% if member.user_id == trek.staff_id %}
-                selected{% endif %}>
-                {{ member.full_name }} (ID: {{ member.user_id }})</option>
-        {% endfor %}
-    </select>
+<label class="form-label">Select Trek Staff</label>
 
-    <br><br>
+<select class="form-select" name="assigned_staff">
 
-    <button type="submit">
-        Assign Staff
-    </button>
+{% for member in staff %}
+
+<option value="{{ member.user_id }}"
+{% if member.user_id == trek.staff_id %}selected{% endif %}>
+{{ member.full_name }} (ID: {{ member.user_id }})
+</option>
+
+{% endfor %}
+
+</select>
+
+</div>
+
+<button class="btn btn-success">
+Assign Staff
+</button>
+
+<a href="/view_treks" class="btn btn-secondary">
+Back
+</a>
 
 </form>
 
-<br><br>
+</div>
 
-<a href="/view_treks">Back to View Treks</a>
+</div>
 
-<!-- TODO:
-Later:
-Pre-select the currently assigned staff member
-using Jinja if trek.staff_id already has a value.
--->
+{% endblock %}

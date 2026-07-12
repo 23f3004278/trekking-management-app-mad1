@@ -1,29 +1,54 @@
-<h1>Welcome {{user.full_name}}</h1>
+{% extends "base.html" %}
 
-<h2>ADMIN DASHBOARD</h2>
-<h3>Total treks : {{total_treks}}</h3>
-<a href="/create_trek">Create Trek</a><br><br>
+{% block title %}Admin Dashboard{% endblock %}
 
-<a href="/view_treks">View Treks</a><br><br>
+{% block content %}
 
-<h3>Total Trek Staff : {{total_staff}}</h3>
+<h2 class="mb-4">Welcome, {{ user.full_name }}</h2>
 
-<a href="/view_staff">View Staff</a><br><br>
+<div class="row g-4">
 
-<h3>Total Trekkers : {{total_trekkers}}</h3>
-<a href="/view_users">View Users</a><br><br>
+    <div class="col-md-6 col-lg-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Total Treks</h5>
+                <h2>{{ total_treks }}</h2>
+                <a href="/create_trek" class="btn btn-success btn-sm mt-2">Create Trek</a>
+                <a href="/view_treks" class="btn btn-outline-success btn-sm mt-2">View Treks</a>
+            </div>
+        </div>
+    </div>
 
-<h3>Total Bookings : {{total_bookings}}</h3>
-<a href="/view_all_bookings">Booking History</a><br><br>
+    <div class="col-md-6 col-lg-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Trek Staff</h5>
+                <h2>{{ total_staff }}</h2>
+                <a href="/view_staff" class="btn btn-success btn-sm mt-2">View Staff</a>
+            </div>
+        </div>
+    </div>
 
-<a href="/logout">Logout</a><br><br>
+    <div class="col-md-6 col-lg-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Trekkers</h5>
+                <h2>{{ total_trekkers }}</h2>
+                <a href="/view_users" class="btn btn-success btn-sm mt-2">View Users</a>
+            </div>
+        </div>
+    </div>
 
-<!-- TODO:
-Later add:
-- Revenue Generated
-- Active Treks
-- Completed Treks
-- Ongoing Treks
-- Search Bar
-- Recent Bookings
--->
+    <div class="col-md-6 col-lg-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5>Bookings</h5>
+                <h2>{{ total_bookings }}</h2>
+                <a href="/view_all_bookings" class="btn btn-success btn-sm mt-2">Booking History</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

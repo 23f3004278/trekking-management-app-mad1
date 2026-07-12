@@ -1,40 +1,86 @@
-<h1>My Treks</h1>
+{% extends "base.html" %}
 
-<br>
-<table border="1">
-    <tr>
-        <th>Actions</th>
-        <th>Trek Id</th>
-        <th>Name</th>
-        <th>Duration</th>
-        <th>Cost</th>
-        <th>Available Slot</th>
-        <th>Difficulty</th>
-        <th>Location</th>
-        <th>Status</th>
-        <th>Start Date</th>
-        <th>End Date</th>
-    </tr>
+{% block title %}My Treks{% endblock %}
 
-    {% for trek in treks %}
-    <tr>
-        <td><a href="/edit_trek/{{ trek.trek_id }}">Edit Trek</a>
-        <a href= "/trekkers_registered/{{trek.trek_id}}">View Registered users</a></td>
-        <td>{{trek.trek_id}}</td>
-        <td>{{trek.name}}</td>
-        <td>{{trek.duration}}</td>
-        <td>{{trek.cost}}</td>
-        <td>{{trek.available_slot}}</td>
-        <td>{{trek.difficulty_level}}</td>
-        <td>{{trek.location}}</td>
-        <td>{{trek.trek_status}}</td>
-        <td>{{trek.start_date}}</td>
-        <td>{{trek.end_date}}</td>  
-    </tr>
-    {% endfor %}
+{% block content %}
+
+<div class="card shadow-sm">
+
+<div class="card-body">
+
+<h2 class="mb-4">Assigned Treks</h2>
+
+<div class="table-responsive">
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-success">
+
+<tr>
+
+<th>Actions</th>
+<th>ID</th>
+<th>Name</th>
+<th>Duration</th>
+<th>Cost</th>
+<th>Slots</th>
+<th>Difficulty</th>
+<th>Location</th>
+<th>Status</th>
+<th>Start</th>
+<th>End</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for trek in treks %}
+
+<tr>
+
+<td>
+
+<a class="btn btn-warning btn-sm mb-1"
+href="/edit_trek/{{ trek.trek_id }}">
+Edit
+</a>
+
+<a class="btn btn-info btn-sm"
+href="/trekkers_registered/{{ trek.trek_id }}">
+Participants
+</a>
+
+</td>
+
+<td>{{ trek.trek_id }}</td>
+<td>{{ trek.name }}</td>
+<td>{{ trek.duration }}</td>
+<td>{{ trek.cost }}</td>
+<td>{{ trek.available_slot }}</td>
+<td>{{ trek.difficulty_level }}</td>
+<td>{{ trek.location }}</td>
+<td>{{ trek.trek_status }}</td>
+<td>{{ trek.start_date }}</td>
+<td>{{ trek.end_date }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
 
 </table>
 
-<br><br>
+</div>
 
-<a href="/staff_dashboard">Back to Dashboard</a>
+<a href="/staff_dashboard" class="btn btn-secondary">
+Back
+</a>
+
+</div>
+
+</div>
+
+{% endblock %}
