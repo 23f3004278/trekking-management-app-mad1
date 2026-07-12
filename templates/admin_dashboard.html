@@ -51,4 +51,51 @@
 
 </div>
 
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+
+        <h4 class="mb-3">Platform Overview</h4>
+
+        <canvas id="adminChart"></canvas>
+
+    </div>
+</div>
+
+<script>
+
+const totalTreks = Number("{{ total_treks }}");
+const totalBookings = Number("{{ total_bookings }}");
+const activeUsers = Number("{{ active_users }}");
+
+const adminCtx = document.getElementById("adminChart");
+
+new Chart(adminCtx, {
+    type: "bar",
+    data: {
+        labels: [
+            "Treks",
+            "Bookings",
+            "Active Users"
+        ],
+        datasets: [{
+            label: "Count",
+            data: [
+                totalTreks,
+                totalBookings,
+                activeUsers
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+</script>
+
 {% endblock %}

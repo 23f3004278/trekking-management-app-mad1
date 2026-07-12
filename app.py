@@ -177,54 +177,86 @@ def dashboard():
 @app.route('/admin_dashboard', methods=['GET'])
 def admin_dashboard():
     if "user_id" not in session:
+        flash("Please login first.", "warning")
         return redirect(url_for("login"))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-        role = user.role
 
-        if role == "admin":
-            total_treks = Trek.query.count()
-            total_staff = User.query.filter_by(role="trek staff").count()
-            total_trekkers = User.query.filter_by(role="trekker").count()
-            total_bookings = Booking.query.count()
+    user_id = session["user_id"]
+    user = User.query.get(user_id)
 
-            return render_template(
-                "admin_dashboard.html",
-                user=user,
-                total_treks=total_treks,
-                total_staff=total_staff,
-                total_trekkers=total_trekkers,
-                total_bookings=total_bookings
-            )
+    if user.role != "admin":
+        flash("Unauthorized access!", "danger")
+        return redirect(url_for("login"))
 
-        else:
-            flash("Unauthorized access!", "danger")
-            return redirect(url_for("login"))
-            
+    total_treks = Trek.query.count()
+    total_staff = User.query.filter_by(role="trek staff").count()
+    total_trekkers = User.query.filter_by(role="trekker").count()
+    total_bookings = Booking.query.count()
+
+    active_staff = User.query.filter_by(
+        role="trek staff",
+        user_status="active"
+    ).count()
+
+    active_trekkers = User.query.filter_by(
+        role="trekker",
+        user_status="active"
+    ).count()
+
+    active_users = active_staff + active_trekkers
+
+    return render_template(
+        "admin_dashboard.html",
+        user=user,
+        total_treks=total_treks,
+        total_staff=total_staff,
+        total_trekkers=total_trekkers,
+        total_bookings=total_bookings,
+        active_users=active_users
+    )
+
+
 @app.route('/staff_dashboard', methods=['GET'])
 def staff_dashboard():
     if "user_id" not in session:
         flash("Please login first.", "warning")
         return redirect(url_for('login'))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-        role = user.role
 
-        if role == "trek staff":
-            assigned_treks = Trek.query.filter_by(staff_id=user_id).count()
-            registered_trekkers = Booking.query.join(Trek).filter(Trek.staff_id == user_id).count()
+    user_id = session["user_id"]
+    user = User.query.get(user_id)
 
-            return render_template(
-                "staff_dashboard.html",
-                user=user,
-                assigned_treks=assigned_treks,
-                registered_trekkers=registered_trekkers
-            )
-        else:
-            flash("Unauthorized access!", "danger")
-            return redirect(url_for('login'))
+    if user.role != "trek staff":
+        flash("Unauthorized access!", "danger")
+        return redirect(url_for('login'))
+
+    assigned_treks = Trek.query.filter_by(staff_id=user_id).count()
+
+    registered_trekkers = Booking.query.join(Trek).filter(
+        Trek.staff_id == user_id,
+        Booking.booking_status == "booked"
+    ).count()
+
+    treks = Trek.query.filter_by(staff_id=user_id).all()
+
+    labels = []
+    counts = []
+
+    for trek in treks:
+        labels.append(trek.name)
+        counts.append(
+            Booking.query.filter_by(
+                trek_id=trek.trek_id,
+                booking_status="booked"
+            ).count()
+        )
+
+    return render_template(
+        "staff_dashboard.html",
+        user=user,
+        assigned_treks=assigned_treks,
+        registered_trekkers=registered_trekkers,
+        labels=labels,
+        counts=counts
+    )
 
 
 @app.route('/trekker_dashboard', methods=['GET'])
@@ -232,16 +264,30 @@ def trekker_dashboard():
     if "user_id" not in session:
         flash("Please login first.", "warning")
         return redirect(url_for('login'))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-        role = user.role
 
-        if role == "trekker":
-            return render_template("trekker_dashboard.html", user=user)
-        else:
-            flash("Unauthorized access!", "danger")
-            return redirect(url_for('login'))
+    user_id = session["user_id"]
+    user = User.query.get(user_id)
+
+    if user.role != "trekker":
+        flash("Unauthorized access!", "danger")
+        return redirect(url_for('login'))
+
+    booked = Booking.query.filter_by(
+        user_id=user_id,
+        booking_status="booked"
+    ).count()
+
+    cancelled = Booking.query.filter_by(
+        user_id=user_id,
+        booking_status="cancelled"
+    ).count()
+
+    return render_template(
+        "trekker_dashboard.html",
+        user=user,
+        booked=booked,
+        cancelled=cancelled
+    )
 
 
 @app.route('/logout')
@@ -593,12 +639,6 @@ def delete_trek(trek_id):
             return redirect(url_for('login'))
 
         else:
-            confirm = request.args.get("confirm")
-
-            if confirm != "yes":
-                flash("Please confirm deletion first.", "warning")
-                return redirect(url_for("view_treks"))
-
             trek = Trek.query.get(trek_id)
 
             if trek is None:

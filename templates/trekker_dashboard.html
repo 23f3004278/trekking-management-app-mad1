@@ -36,4 +36,50 @@
 
 </div>
 
+<div class="card shadow-sm mt-4">
+
+    <div class="card-body">
+
+        <h4 class="mb-3">
+            My Booking Trend
+        </h4>
+
+        <canvas
+            id="trekkerChart"
+            data-booked="{{ booked }}"
+            data-cancelled="{{ cancelled }}">
+        </canvas>
+
+    </div>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("trekkerChart");
+
+const booked = Number(canvas.dataset.booked);
+const cancelled = Number(canvas.dataset.cancelled);
+
+new Chart(canvas, {
+    type: "pie",
+    data: {
+        labels: [
+            "Booked",
+            "Cancelled"
+        ],
+        datasets: [{
+            data: [
+                booked,
+                cancelled
+            ]
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+
+</script>
+
 {% endblock %}
