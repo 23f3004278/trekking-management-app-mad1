@@ -1,8 +1,11 @@
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
 
 trekker_db = SQLAlchemy()
 
-class User(trekker_db.Model):
+class User(UserMixin, trekker_db.Model):
+    def get_id(self):
+        return str(self.user_id) 
     user_id = trekker_db.Column(trekker_db.Integer, primary_key = True)
     email = trekker_db.Column(trekker_db.String(255), unique = True, nullable = False)
     password = trekker_db.Column(trekker_db.String(255), nullable = False)
