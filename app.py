@@ -613,29 +613,30 @@ def edit_trek(trek_id):
                     return redirect(url_for('view_my_treks'))
 
 
-@app.route("/delete_trek/<int:trek_id>", methods=["GET"])
+@app.route("/delete_trek/<int:trek_id>", methods=["POST"])
 @login_required
 def delete_trek(trek_id):
-        
-        user = current_user
 
-        if user.role != "admin":
-            flash("Access denied!", "danger")
-            return redirect(url_for('dashboard'))
+    user = current_user
 
-        else:
-            trek = Trek.query.get(trek_id)
+    if user.role != "admin":
+        flash("Access denied!", "danger")
+        return redirect(url_for('dashboard'))
 
-            if trek is None:
-                flash("Trek not found!", "danger")
-                return redirect(url_for('view_treks'))
+    trek = Trek.query.get(trek_id)
 
-            trekker_db.session.delete(trek)
-            trekker_db.session.commit()
+    if trek is None:
+        flash("Trek not found!", "danger")
+        return redirect(url_for('view_treks'))
 
-            flash("Trek deleted successfully!", "success")
-            return redirect(url_for('view_treks'))
+    Booking.query.filter_by(trek_id=trek_id).delete(synchronize_session=False)
 
+    # Now delete the trek
+    trekker_db.session.delete(trek)
+    trekker_db.session.commit()
+
+    flash("Trek deleted successfully!", "success")
+    return redirect(url_for('view_treks'))
 
 @app.route("/view_staff", methods=["GET"])
 @login_required
@@ -912,22 +913,14 @@ def assign_staff(trek_id):
 
 
 @app.route("/view_all_bookings", methods=["GET"])
+@login_required
 def view_all_bookings():
-    if "user_id" not in session:
-        flash("Please login first!", "warning")
-        return redirect(url_for("login"))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-
-        if user is None:
-            session.clear()
-            flash("Session expired. Please login again.", "warning")
-            return redirect(url_for("login"))
+        
+        user = current_user
 
         if user.role != "admin":
             flash("Access denied!", "danger")
-            return redirect(url_for('login'))
+            return redirect(url_for('dashboard'))
 
         else:
             query = Booking.query.join(Trek).join(User)
@@ -961,25 +954,21 @@ def view_all_bookings():
             )
 
 @app.route("/trek_booking_history/<int:trek_id>", methods=["GET"])
+@login_required
 def trek_booking_history(trek_id):
-    if "user_id" not in session:
-        flash("Please login first!", "warning")
-        return redirect(url_for('login'))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-        role = user.role
+        
+        user = current_user
 
-        if role != "admin":
+        if user.role != "admin":
             flash("Access denied!", "danger")
-            return redirect(url_for('login'))
-        else:
-            trek = Trek.query.get(trek_id)
+            return redirect(url_for('dashboard'))
+        
+        trek = Trek.query.get(trek_id)
 
-            if trek is None:
+        if trek is None:
                 flash("Trek not found!", "danger")
                 return redirect(url_for('view_treks'))
-            else:
+        else:
                 bookings = Booking.query.filter_by(trek_id=trek_id).all()
 
                 return render_template(
@@ -990,18 +979,14 @@ def trek_booking_history(trek_id):
 
 
 @app.route("/view_my_treks", methods=["GET"])
+@login_required
 def view_my_treks():
-    if "user_id" not in session:
-        flash("Please login first!", "warning")
-        return redirect(url_for('login'))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-        role = user.role
-
-        if role != "trek staff":
+        
+        user = current_user
+        user_id = user.user_id
+        if user.role != "trek staff":
             flash("Access denied!", "danger")
-            return redirect(url_for('login'))
+            return redirect(url_for('dashboard'))
         else:
             treks = Trek.query.filter_by(staff_id=user_id).all()
 
@@ -1012,18 +997,15 @@ def view_my_treks():
 
 
 @app.route("/trekkers_registered/<int:trek_id>", methods=["GET"])
+@login_required
 def trekkers_registered(trek_id):
-    if "user_id" not in session:
-        flash("Please login first!", "warning")
-        return redirect(url_for('login'))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-        role = user.role
+        
+        user = current_user
+        user_id = user.user_id
 
-        if role != "trek staff":
+        if user.role != "trek staff":
             flash("Access denied!", "danger")
-            return redirect(url_for('login'))
+            return redirect(url_for('dashboard'))
         else:
             trek = Trek.query.get(trek_id)
 
@@ -1047,22 +1029,14 @@ def trekkers_registered(trek_id):
 
 
 @app.route("/edit_profile", methods=["GET", "POST"])
+@login_required
 def edit_profile():
-    if "user_id" not in session:
-        flash("Please login first!", "warning")
-        return redirect(url_for("login"))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
 
-        if user is None:
-            session.clear()
-            flash("Session expired. Please login again.", "warning")
-            return redirect(url_for("login"))
+        user = current_user
 
         if user.role != "trekker":
             flash("Access denied!", "danger")
-            return redirect(url_for("login"))
+            return redirect(url_for('dashboard'))
 
         else:
             if request.method == "GET":
@@ -1099,22 +1073,13 @@ def edit_profile():
 
 
 @app.route("/view_available_treks", methods=["GET"])
+@login_required
 def view_available_treks():
-    if "user_id" not in session:
-        flash("Please login first!", "warning")
-        return redirect(url_for("login"))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-
-        if user is None:
-            session.clear()
-            flash("Session expired. Please login again.", "warning")
-            return redirect(url_for("login"))
-
+        
+        user = current_user
         if user.role != "trekker":
             flash("Access denied!", "danger")
-            return redirect(url_for("login"))
+            return redirect(url_for("dashboard"))
 
         else:
             name = request.args.get("name")
@@ -1144,22 +1109,15 @@ def view_available_treks():
 
 
 @app.route("/book_trek/<int:trek_id>", methods=["POST"])
+@login_required
 def book_trek(trek_id):
-    if "user_id" not in session:
-        flash("Please login first!", "warning")
-        return redirect(url_for("login"))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
 
-        if user is None:
-            session.clear()
-            flash("Session expired. Please login again.", "warning")
-            return redirect(url_for("login"))
+        user = current_user
+        user_id = user.user_id
 
         if user.role != "trekker":
             flash("Access denied!", "danger")
-            return redirect(url_for("login"))
+            return redirect(url_for("dashboard"))
 
         trek = Trek.query.get(trek_id)
 
@@ -1210,20 +1168,15 @@ def book_trek(trek_id):
             return redirect(url_for('trekker_dashboard'))
 
 @app.route("/view_booked_treks", methods=["GET"])
+@login_required
 def view_booked_treks():
-    if "user_id" not in session:
-        flash("Please login first.", "warning")
-        return redirect(url_for("login"))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-        if user is None:
-            session.clear()
-            flash("Session expired. Please login again.", "warning")
-            return redirect(url_for("login"))
+        
+        user = current_user
+        user_id = user.user_id
+
         if user.role != "trekker":
             flash("Unauthorized access!", "danger")
-            return redirect(url_for("login"))
+            return redirect(url_for("dashboard"))
 
         bookings = Booking.query.filter_by(user_id=user_id).all()
         return render_template(
@@ -1234,20 +1187,15 @@ def view_booked_treks():
 
 
 @app.route("/trekking_history", methods=["GET"])
+@login_required
 def trekking_history():
-    if "user_id" not in session:
-        flash("Please login first.", "warning")
-        return redirect(url_for("login"))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-        if user is None:
-            session.clear()
-            flash("Session expired. Please login again.", "warning")
-            return redirect(url_for("login"))
+        
+        user = current_user
+        user_id = user.user_id
+
         if user.role != "trekker":
             flash("Unauthorized access!", "danger")
-            return redirect(url_for("login"))
+            return redirect(url_for("dashboard"))
 
         bookings = Booking.query.join(Trek).filter(
             Booking.user_id == user_id,
@@ -1258,20 +1206,15 @@ def trekking_history():
 
 
 @app.route("/cancel_booking/<int:booking_id>", methods=["GET"])
+@login_required
 def cancel_booking(booking_id):
-    if "user_id" not in session:
-        flash("Please login first.", "warning")
-        return redirect(url_for("login"))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-        if user is None:
-            session.clear()
-            flash("Session expired. Please login again.", "warning")
-            return redirect(url_for("login"))
+            
+        user = current_user
+        user_id = user.user_id
+
         if user.role != "trekker":
             flash("Unauthorized access!", "danger")
-            return redirect(url_for("login"))
+            return redirect(url_for("dashboard"))
 
         booking = Booking.query.get(booking_id)
 
@@ -1302,18 +1245,14 @@ def cancel_booking(booking_id):
 
 
 @app.route("/approve_staff/<int:staff_id>", methods=["GET"])
+@login_required
 def approve_staff(staff_id):
-    if "user_id" not in session:
-        flash("Please login first.", "warning")
-        return redirect(url_for("login"))
-    else:
-        user_id = session["user_id"]
-        user = User.query.get(user_id)
-        role = user.role
+        
+        user = current_user
 
-        if role != "admin":
+        if user.role != "admin":
             flash("Unauthorized access!", "danger")
-            return redirect(url_for("login"))
+            return redirect(url_for("dashboard"))
 
         else:
             staff = User.query.get(staff_id)
@@ -1335,6 +1274,28 @@ def approve_staff(staff_id):
                 trekker_db.session.commit()
                 flash("Staff approved successfully!", "success")
                 return redirect(url_for("view_staff"))
+
+@app.route("/approve_payment/<int:booking_id>", methods=["POST"])
+@login_required
+def approve_payment(booking_id):
+
+    if current_user.role != "admin":
+        flash("Unauthorized access!", "danger")
+        return redirect(url_for("dashboard"))
+
+    booking = Booking.query.get(booking_id)
+
+    if booking is None:
+        flash("Booking not found!", "danger")
+        return redirect(url_for("view_all_bookings"))
+
+    booking.payment_status = "paid"
+
+    trekker_db.session.commit()
+
+    flash("Payment approved successfully!", "success")
+
+    return redirect(url_for("view_all_bookings"))
 
 if __name__ == "__main__":
     app.run(debug=True)

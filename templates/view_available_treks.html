@@ -70,14 +70,13 @@ placeholder="Location">
 <tr>
 
 <td>
-
-<form action="/book_trek/{{ trek.trek_id }}" method="POST">
-<button class="btn btn-primary btn-sm"
-type="submit"
-onclick="return confirm('Confirm booking for this trek?')">
-Book
-</button>
-
+    <form action="/book_trek/{{ trek.trek_id }}" method="POST">
+        <button class="btn btn-primary btn-sm"
+                type="submit"
+                onclick="return confirm('Confirm booking for this trek?')">
+            Book
+        </button>
+    </form>
 </td>
 
 <td>{{ trek.trek_id }}</td>
